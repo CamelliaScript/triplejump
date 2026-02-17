@@ -1,0 +1,31 @@
+-- SALTO CON TECLA V (incluye salto en el aire)
+
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local root = character:WaitForChild("HumanoidRootPart")
+
+local puedeDobleSalto = true
+
+-- Resetear doble salto cuando toca el suelo
+humanoid.StateChanged:Connect(function(_, new)
+	if new == Enum.HumanoidStateType.Landed then
+		puedeDobleSalto = true
+	end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	
+	if input.KeyCode == Enum.KeyCode.V then
+		if humanoid.FloorMaterial ~= Enum.Material.Air then
+			humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+		elseif puedeDobleSalto then
+			puedeDobleSalto = false
+			root.Velocity = Vector3.new(root.Velocity.X, 60, root.Velocity.Z)
+		end
+	end
+end)
